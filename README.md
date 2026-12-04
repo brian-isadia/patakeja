@@ -24,3 +24,50 @@
 - Node.js (v20+ recommended)
 - PostgreSQL (local instance or hosted provider such as Neon/Supabase)
 - `npm`, `pnpm`, or `bun`
+
+## Local Setup
+
+1. **Clone the repository:**
+
+```bash
+git clone git@github.com:brian-isadia/patakeja.git
+cd patakeja
+```
+
+2. **Install dependencies:**
+
+```bash
+bun install
+```
+
+3. **Configure environment variables:**
+   Copy the example environment file and update your PostgreSQL connection string.
+
+```bash
+cp .env.example .env.local
+```
+
+Add the following to `.env.local`:
+
+`DATABASE_URL="postgresql://username:password@localhost:5432/patakeja"`
+
+4. **Sync the database schema:**
+   Push your Drizzle schema to PostgreSQL:
+
+```bash
+bunx drizzle-kit push
+```
+
+(Optional) Open Drizzle Studio to inspect your tables in the browser:
+
+```bash
+bunx drizzle-kit studio
+```
+
+5. **Start the development server:**
+
+```bash
+bun run dev
+```
+
+Open http://localhost:3000 in your browser to view the app.
