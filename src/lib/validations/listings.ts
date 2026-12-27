@@ -8,7 +8,12 @@ export const MULTI_ROOM_TYPES = [
   "bungalow",
 ] as const;
 
-export const ALLOWED_POSTER_ROLES = ["caretaker", "admin", "tenant"] as const;
+export const ALLOWED_POSTER_ROLES = [
+  "tenant",
+  "landlord",
+  "caretaker",
+  "admin",
+] as const;
 
 const listingImageSchema = z.object({
   imageUrl: z.url("Must be a valid image URL"),

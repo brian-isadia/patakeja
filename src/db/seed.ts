@@ -42,7 +42,7 @@ function buildImages(listingId: number, estate: string, rooms: RoomType[]) {
 async function seed() {
   console.log("Seeding PataKeja database...");
 
-  // 1. Insert allowed poster roles (caretaker, admin, tenant)
+  // 1. Insert users covering the allowed poster roles (tenant, landlord, caretaker, admin)
   const seededUsers = await db
     .insert(users)
     .values([
