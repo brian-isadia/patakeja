@@ -1,7 +1,7 @@
 import { config } from "dotenv";
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
-import { users, listings, listingImages } from "./schema";
+import { listingImages, listings, users } from "./schema";
 
 // Load .env.local before reading DATABASE_URL
 config({ path: ".env.local" });
@@ -27,13 +27,14 @@ type RoomType =
   | "balcony"
   | "other";
 
-function buildImages(listingId: number, estate: string, rooms: RoomType[]) {
-  return rooms.map((roomType, index) => ({
+function buildImages(
+  listingId: number,
+  photos: Array<{ imageUrl: string; roomType: RoomType }>,
+) {
+  return photos.map((photo, index) => ({
     listingId,
-    imageUrl: `https://placehold.co/800x600/png?text=${encodeURIComponent(
-      `${estate} - ${roomType.replace("_", " ")}`,
-    )}`,
-    roomType,
+    imageUrl: photo.imageUrl,
+    roomType: photo.roomType,
     isPrimary: index === 0,
     sortOrder: index, // Guaranteed 0..5 unique slots per listing
   }));
@@ -74,9 +75,13 @@ async function seed() {
   const activeUsers =
     seededUsers.length > 0 ? seededUsers : await db.select().from(users);
 
-  const caretaker = activeUsers.find((u) => u.role === "caretaker")!;
-  const admin = activeUsers.find((u) => u.role === "admin")!;
-  const tenant = activeUsers.find((u) => u.role === "tenant")!;
+  const caretaker = activeUsers.find((u) => u.role === "caretaker");
+  const admin = activeUsers.find((u) => u.role === "admin");
+  const tenant = activeUsers.find((u) => u.role === "tenant");
+
+  if (!caretaker || !admin || !tenant) {
+    throw new Error("Expected caretaker, admin, and tenant users to exist.");
+  }
 
   // 2. Insert sample listings
   const seededListings = await db
@@ -184,20 +189,39 @@ async function seed() {
   const [umoja, kasarani, roysambu, ruaka, kilimani] = seededListings;
 
   const imageRows = [
-    ...buildImages(umoja.id, umoja.estate, ["other", "bathroom"]),
-    ...buildImages(kasarani.id, kasarani.estate, [
-      "living_room",
-      "bedroom",
-      "kitchen",
+    ...buildImages(umoja.id, [
+      { imageUrl: "/images/landing/umoja-bedsitter.webp", roomType: "other" },
+      { imageUrl: "/listings/umoja-other.jpg", roomType: "other" },
+      { imageUrl: "/listings/umoja-bathroom.jpg", roomType: "bathroom" },
     ]),
-    ...buildImages(roysambu.id, roysambu.estate, ["other"]),
-    ...buildImages(ruaka.id, ruaka.estate, [
-      "living_room",
-      "bedroom",
-      "kitchen",
-      "exterior",
+    ...buildImages(kasarani.id, [
+      {
+        imageUrl: "/listings/kasarani-living-room.jpg",
+        roomType: "living_room",
+      },
+      { imageUrl: "/listings/kasarani-bedroom.jpg", roomType: "bedroom" },
+      { imageUrl: "/listings/kasarani-kitchen.jpg", roomType: "kitchen" },
     ]),
-    ...buildImages(kilimani.id, kilimani.estate, ["living_room", "balcony"]),
+    ...buildImages(roysambu.id, [
+      {
+        imageUrl: "/images/landing/roysambu-single-room.webp",
+        roomType: "other",
+      },
+      { imageUrl: "/listings/roysambu-other.jpg", roomType: "other" },
+    ]),
+    ...buildImages(ruaka.id, [
+      { imageUrl: "/listings/ruaka-living-room.jpg", roomType: "living_room" },
+      { imageUrl: "/listings/ruaka-bedroom.jpg", roomType: "bedroom" },
+      { imageUrl: "/listings/ruaka-kitchen.jpg", roomType: "kitchen" },
+      { imageUrl: "/listings/ruaka-exterior.jpg", roomType: "exterior" },
+    ]),
+    ...buildImages(kilimani.id, [
+      { imageUrl: "/listings/kilimani-balcony.jpg", roomType: "balcony" },
+      {
+        imageUrl: "/listings/kilimani-living-room.jpg",
+        roomType: "living_room",
+      },
+    ]),
   ];
 
   await db.insert(listingImages).values(imageRows);

@@ -1,23 +1,39 @@
-import { drizzle } from "drizzle-orm/postgres-js";
+import { drizzle, type PostgresJsDatabase } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 import * as schema from "./schema";
 
-const connectionString = process.env.DATABASE_URL;
-
-if (!connectionString) {
-  throw new Error("DATABASE_URL is not set in environment variables.");
-}
+export type Database = PostgresJsDatabase<typeof schema>;
 
 // Cache the client on globalThis in development to prevent
 // exhausting PostgreSQL connections during Next.js hot reloads.
 const globalForDb = globalThis as unknown as {
-  conn: postgres.Sql | undefined;
+  conn?: postgres.Sql;
+  db?: Database;
 };
 
-const conn = globalForDb.conn ?? postgres(connectionString);
+let productionDb: Database | null = null;
 
-if (process.env.NODE_ENV !== "production") {
-  globalForDb.conn = conn;
+export function hasDatabaseUrl(): boolean {
+  return Boolean(process.env.DATABASE_URL?.trim());
 }
 
-export const db = drizzle(conn, { schema });
+export function getDb(): Database | null {
+  const connectionString = process.env.DATABASE_URL?.trim();
+  if (!connectionString) return null;
+
+  if (process.env.NODE_ENV !== "production") {
+    if (!globalForDb.db) {
+      const conn = globalForDb.conn ?? postgres(connectionString);
+      globalForDb.conn = conn;
+      globalForDb.db = drizzle(conn, { schema });
+    }
+    return globalForDb.db;
+  }
+
+  if (!productionDb) {
+    const conn = postgres(connectionString);
+    productionDb = drizzle(conn, { schema });
+  }
+
+  return productionDb;
+}

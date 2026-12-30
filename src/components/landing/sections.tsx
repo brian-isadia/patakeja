@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import type { ReactNode } from "react";
 import { Fragment } from "react";
 
@@ -9,6 +10,7 @@ import {
   landlordKeys,
   manifestoDetail,
 } from "@/content/landing";
+import { buildHomesHref } from "@/lib/homes/filters";
 import { BrandLockup } from "./brand";
 
 const CONTAINER = "mx-auto w-full max-w-[1400px] px-6 md:px-10 lg:px-14";
@@ -83,24 +85,6 @@ function Eyebrow({
       <span aria-hidden="true" className="h-px w-7 bg-current opacity-50" />
       {children}
     </p>
-  );
-}
-
-function ArrowDownIcon({ className = "h-4 w-4" }: { className?: string }) {
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 24 24"
-      className={className}
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.75"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="M12 5v14" />
-      <path d="m6 13 6 6 6-6" />
-    </svg>
   );
 }
 
@@ -326,13 +310,13 @@ export function HeroSection() {
             data-hero-fade
             className="mt-9 flex flex-col gap-3 sm:flex-row sm:items-center"
           >
-            <a
-              href="#homes"
+            <Link
+              href="/homes"
               className="inline-flex h-14 items-center justify-center gap-2.5 rounded-full bg-amber px-7 text-sm font-medium text-forest transition-colors duration-300 hover:bg-[#f2c987]"
             >
               Explore homes
-              <ArrowDownIcon />
-            </a>
+              <ArrowRightIcon />
+            </Link>
             <a
               href="#how-it-works"
               className="inline-flex h-14 items-center justify-center gap-2 rounded-full border border-cream/25 px-7 text-sm font-medium text-cream transition-colors duration-300 hover:border-cream/60 hover:bg-cream/10"
@@ -361,10 +345,10 @@ export function HeroSection() {
         </div>
       </div>
 
-      <a
+      <Link
         data-hero-card
-        href="#homes"
-        aria-label="See the featured Kilimani studio in our homes section"
+        href={`/homes/${featuredHome.id}`}
+        aria-label={`View ${featuredHome.title}`}
         className="group absolute bottom-24 right-14 hidden w-[330px] rounded-[1.75rem] border border-cream/20 bg-forest/45 p-3 text-cream shadow-2xl backdrop-blur-xl transition-colors duration-300 hover:border-cream/40 xl:block"
       >
         <div className="relative aspect-[4/3] overflow-hidden rounded-[1.25rem] bg-forest/30">
@@ -410,7 +394,7 @@ export function HeroSection() {
             </span>
           </div>
         </div>
-      </a>
+      </Link>
 
       <a
         data-hero-cue
@@ -628,14 +612,14 @@ export function StepsSection() {
           ))}
         </div>
 
-        <a
-          href="#homes"
+        <Link
+          href="/homes"
           data-reveal
           className="mt-10 inline-flex min-h-11 items-center gap-2 text-sm font-medium text-clay-deep transition-colors hover:text-forest"
         >
           Explore the homes
           <ArrowRightIcon />
-        </a>
+        </Link>
       </div>
     </section>
   );
@@ -776,13 +760,13 @@ export function FinalCtaSection() {
           Browse real homes, see honest rents, and talk directly to the people
           who hold the keys.
         </p>
-        <a
-          href="#homes"
+        <Link
+          href="/homes"
           className="mt-9 inline-flex h-14 items-center justify-center gap-2.5 rounded-full bg-clay px-8 text-sm font-medium text-cream transition-colors duration-300 hover:bg-clay-deep"
         >
           Find your next home
           <ArrowRightIcon />
-        </a>
+        </Link>
         <p className="mt-5 text-xs text-muted">
           Bedsitters to family homes across Nairobi and Kiambu.
         </p>
@@ -792,11 +776,11 @@ export function FinalCtaSection() {
 }
 
 const FOOTER_EXPLORE_LINKS = [
-  { href: "#homes", label: "Homes" },
-  { href: "#why-patakeja", label: "Why PataKeja" },
-  { href: "#how-it-works", label: "How it works" },
-  { href: "#landlords", label: "For landlords" },
-  { href: "#faq", label: "FAQ" },
+  { href: "/homes", label: "Homes" },
+  { href: "/#why-patakeja", label: "Why PataKeja" },
+  { href: "/#how-it-works", label: "How it works" },
+  { href: "/#landlords", label: "For landlords" },
+  { href: "/#faq", label: "FAQ" },
 ];
 
 const FOOTER_NEIGHBORHOOD_LINKS = [
@@ -827,12 +811,12 @@ export function SiteFooter() {
             <ul className="mt-4 flex flex-col">
               {FOOTER_EXPLORE_LINKS.map((link) => (
                 <li key={link.href}>
-                  <a
+                  <Link
                     href={link.href}
                     className="inline-flex min-h-10 items-center text-sm text-cream/70 transition-colors hover:text-cream"
                   >
                     {link.label}
-                  </a>
+                  </Link>
                 </li>
               ))}
             </ul>
@@ -845,12 +829,12 @@ export function SiteFooter() {
             <ul className="mt-4 flex flex-col">
               {FOOTER_NEIGHBORHOOD_LINKS.map((name) => (
                 <li key={name}>
-                  <a
-                    href="#neighbourhoods"
+                  <Link
+                    href={buildHomesHref({ estate: name })}
                     className="inline-flex min-h-10 items-center text-sm text-cream/70 transition-colors hover:text-cream"
                   >
                     {name}
-                  </a>
+                  </Link>
                 </li>
               ))}
             </ul>

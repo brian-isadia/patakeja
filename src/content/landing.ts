@@ -18,7 +18,7 @@ import ruakaLivingRoom from "../../public/listings/ruaka-living-room.jpg";
 import umojaBathroom from "../../public/listings/umoja-bathroom.jpg";
 import umojaOther from "../../public/listings/umoja-other.jpg";
 
-export const EXPLORE_ESTATE_EVENT = "patakeja:explore-estate";
+export { formatKes } from "@/lib/homes/types";
 
 export type HomeType =
   | "single_room"
@@ -68,10 +68,6 @@ export type Neighborhood = {
 export const heroArrival = heroArrivalImage;
 export const manifestoDetail = manifestoDetailImage;
 export const landlordKeys = landlordKeysImage;
-
-export function formatKes(value: number): string {
-  return `KES ${new Intl.NumberFormat("en-US").format(value)}`;
-}
 
 export const homes: LandingHome[] = [
   {

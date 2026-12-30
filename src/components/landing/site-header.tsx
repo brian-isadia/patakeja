@@ -1,28 +1,30 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { type MouseEvent, useEffect, useRef, useState } from "react";
 
 import { trapDialogTab } from "@/lib/focus";
 import { scrollToId, setScrollLocked } from "@/lib/scroll";
 import { BrandLockup } from "./brand";
 
 const NAV_LINKS = [
-  { href: "#homes", label: "Homes" },
-  { href: "#how-it-works", label: "How it works" },
-  { href: "#neighbourhoods", label: "Neighbourhoods" },
-  { href: "#landlords", label: "For landlords" },
-  { href: "#faq", label: "FAQ" },
+  { href: "/homes", label: "Homes" },
+  { href: "/#how-it-works", label: "How it works" },
+  { href: "/#neighbourhoods", label: "Neighbourhoods" },
+  { href: "/#landlords", label: "For landlords" },
+  { href: "/#faq", label: "FAQ" },
 ] as const;
 
 const MENU_LINKS = [
-  { href: "#homes", label: "Homes", index: "01" },
-  { href: "#how-it-works", label: "How it works", index: "02" },
-  { href: "#neighbourhoods", label: "Neighbourhoods", index: "03" },
-  { href: "#landlords", label: "For landlords", index: "04" },
-  { href: "#faq", label: "FAQ", index: "05" },
+  { href: "/homes", label: "Homes", index: "01" },
+  { href: "/#how-it-works", label: "How it works", index: "02" },
+  { href: "/#neighbourhoods", label: "Neighbourhoods", index: "03" },
+  { href: "/#landlords", label: "For landlords", index: "04" },
+  { href: "/#faq", label: "FAQ", index: "05" },
 ] as const;
 
-function ArrowDownIcon() {
+function ArrowRightIcon() {
   return (
     <svg
       aria-hidden="true"
@@ -34,8 +36,8 @@ function ArrowDownIcon() {
       strokeLinecap="round"
       strokeLinejoin="round"
     >
-      <path d="M12 5v14" />
-      <path d="m6 13 6 6 6-6" />
+      <path d="M5 12h14" />
+      <path d="m13 6 6 6-6 6" />
     </svg>
   );
 }
@@ -74,12 +76,26 @@ function MenuIcon() {
   );
 }
 
-export function SiteHeader() {
+export function SiteHeader({
+  variant = "overlay",
+}: {
+  variant?: "overlay" | "solid";
+}) {
+  const pathname = usePathname();
+  const router = useRouter();
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const menuDialogRef = useRef<HTMLDialogElement>(null);
 
+  const isHomePage = pathname === "/";
+  const isHomesActive = pathname.startsWith("/homes");
+
   useEffect(() => {
+    if (variant === "solid") {
+      setScrolled(true);
+      return;
+    }
+
     const updateScrolled = () => {
       setScrolled(window.scrollY > 24);
     };
@@ -88,7 +104,7 @@ export function SiteHeader() {
     window.addEventListener("scroll", updateScrolled, { passive: true });
 
     return () => window.removeEventListener("scroll", updateScrolled);
-  }, []);
+  }, [variant]);
 
   useEffect(() => {
     return () => {
@@ -127,6 +143,26 @@ export function SiteHeader() {
     setMenuOpen(false);
   };
 
+  const handleAnchorClick = (
+    event: MouseEvent<HTMLAnchorElement>,
+    href: string,
+  ) => {
+    if (!isHomePage) return;
+    if (href === "/") {
+      event.preventDefault();
+      scrollToId("top");
+      return;
+    }
+    if (href.startsWith("/#")) {
+      const id = href.slice(2);
+      if (document.getElementById(id)) {
+        event.preventDefault();
+        scrollToId(id);
+        history.replaceState(null, "", `#${id}`);
+      }
+    }
+  };
+
   const handleMenuNavigate = (href: string) => {
     const dialog = menuDialogRef.current;
     if (dialog?.open) {
@@ -135,55 +171,75 @@ export function SiteHeader() {
     setScrollLocked(false);
     setMenuOpen(false);
 
-    const id = href.slice(1);
-    requestAnimationFrame(() => scrollToId(id));
+    if (isHomePage && href.startsWith("/#")) {
+      const id = href.slice(2);
+      requestAnimationFrame(() => scrollToId(id));
+      return;
+    }
+
+    router.push(href);
   };
 
-  const headerSurface = scrolled
-    ? "border-forest/10 bg-paper/90 text-forest backdrop-blur-xl"
+  const isSolidSurface = variant === "solid" || scrolled;
+
+  const headerSurface = isSolidSurface
+    ? "border-forest/10 bg-paper/92 text-forest backdrop-blur-xl"
     : "border-transparent bg-transparent text-cream";
 
-  const ctaSurface = scrolled
+  const ctaSurface = isSolidSurface
     ? "bg-clay text-cream hover:bg-clay-deep"
     : "bg-amber text-forest hover:bg-[#f2c987]";
 
-  const menuButtonSurface = scrolled
+  const menuButtonSurface = isSolidSurface
     ? "border-forest/15 text-forest hover:border-forest/30"
     : "border-cream/30 text-cream hover:border-cream/60";
+
+  const primaryCta = isHomesActive
+    ? { href: "/#landlords", label: "List a home" }
+    : { href: "/homes", label: "Find a home" };
 
   return (
     <header
       className={`fixed inset-x-0 top-0 z-50 h-20 border-b transition-[background-color,border-color,backdrop-filter,color] duration-500 ${headerSurface}`}
     >
       <div className="mx-auto flex h-full max-w-[1400px] items-center justify-between px-6 md:px-10 lg:px-14">
-        <a
-          href="#top"
-          aria-label="PataKeja — back to top"
+        <Link
+          href="/"
+          onClick={(event) => handleAnchorClick(event, "/")}
+          aria-label={isHomePage ? "PataKeja — back to top" : "PataKeja — home"}
           className="inline-flex min-h-11 items-center"
         >
           <BrandLockup />
-        </a>
+        </Link>
 
         <nav aria-label="Primary" className="hidden items-center gap-8 lg:flex">
-          {NAV_LINKS.map((link) => (
-            <a
-              key={link.href}
-              href={link.href}
-              className="relative inline-flex min-h-11 items-center text-sm font-medium after:absolute after:inset-x-0 after:-bottom-0.5 after:h-px after:origin-left after:scale-x-0 after:bg-clay-bright after:transition-transform after:duration-300 hover:after:scale-x-100 focus-visible:after:scale-x-100"
-            >
-              {link.label}
-            </a>
-          ))}
+          {NAV_LINKS.map((link) => {
+            const isActive = link.href === "/homes" && isHomesActive;
+
+            return (
+              <Link
+                key={link.href}
+                href={link.href}
+                aria-current={isActive ? "page" : undefined}
+                onClick={(event) => handleAnchorClick(event, link.href)}
+                className={`relative inline-flex min-h-11 items-center text-sm font-medium after:absolute after:inset-x-0 after:-bottom-0.5 after:h-px after:origin-left after:bg-clay-bright after:transition-transform after:duration-300 hover:after:scale-x-100 focus-visible:after:scale-x-100 ${
+                  isActive ? "after:scale-x-100" : "after:scale-x-0"
+                }`}
+              >
+                {link.label}
+              </Link>
+            );
+          })}
         </nav>
 
         <div className="flex items-center gap-3">
-          <a
-            href="#homes"
+          <Link
+            href={primaryCta.href}
             className={`hidden h-11 items-center gap-2 rounded-full px-5 text-sm font-medium transition-colors duration-300 md:inline-flex ${ctaSurface}`}
           >
-            Find a home
-            <ArrowDownIcon />
-          </a>
+            {primaryCta.label}
+            <ArrowRightIcon />
+          </Link>
 
           <button
             type="button"
@@ -210,7 +266,16 @@ export function SiteHeader() {
       >
         <div className="grain relative flex min-h-full flex-col px-6 pb-10 pt-6 md:px-10">
           <div className="flex h-14 items-center justify-between">
-            <BrandLockup />
+            <Link
+              href="/"
+              onClick={(event) => {
+                event.preventDefault();
+                handleMenuNavigate("/");
+              }}
+              className="inline-flex min-h-11 items-center"
+            >
+              <BrandLockup />
+            </Link>
             <button
               type="button"
               onClick={closeMenu}
@@ -242,11 +307,11 @@ export function SiteHeader() {
           <div className="mt-auto pt-10">
             <button
               type="button"
-              onClick={() => handleMenuNavigate("#homes")}
+              onClick={() => handleMenuNavigate(primaryCta.href)}
               className="flex h-14 w-full items-center justify-center gap-2 rounded-full bg-amber px-6 text-sm font-medium text-forest transition-colors hover:bg-[#f2c987]"
             >
-              Find a home
-              <ArrowDownIcon />
+              {primaryCta.label}
+              <ArrowRightIcon />
             </button>
             <p className="mt-4 text-center text-sm text-cream/65">
               Real photos. Honest rents. No broker fees.

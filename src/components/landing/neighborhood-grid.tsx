@@ -1,12 +1,8 @@
-"use client";
-
 import Image from "next/image";
+import Link from "next/link";
 
-import {
-  EXPLORE_ESTATE_EVENT,
-  formatKes,
-  neighborhoods,
-} from "@/content/landing";
+import { formatKes, neighborhoods } from "@/content/landing";
+import { buildHomesHref } from "@/lib/homes/filters";
 
 const CARD_SPANS = [
   "sm:col-span-2 lg:col-span-5 lg:row-span-2 min-h-[380px] lg:min-h-0",
@@ -99,16 +95,9 @@ export function NeighborhoodGrid() {
                 </span>
               </div>
 
-              <button
-                type="button"
+              <Link
+                href={buildHomesHref({ estate: neighborhood.name })}
                 aria-label={`Explore homes in ${neighborhood.name}`}
-                onClick={() => {
-                  window.dispatchEvent(
-                    new CustomEvent(EXPLORE_ESTATE_EVENT, {
-                      detail: { estate: neighborhood.name },
-                    }),
-                  );
-                }}
                 className="absolute inset-0 z-10 rounded-[1.75rem] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-clay-bright"
               />
             </article>
