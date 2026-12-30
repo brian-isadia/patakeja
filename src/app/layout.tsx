@@ -1,16 +1,20 @@
-import type { Metadata } from "next";
-import { Geist_Mono, Poppins } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Fraunces, Poppins } from "next/font/google";
 import "./globals.css";
 
 const poppins = Poppins({
   variable: "--font-poppins",
-  weight: ["200", "400", "600", "700"],
+  weight: ["300", "400", "500", "600"],
   subsets: ["latin"],
+  display: "swap",
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+const fraunces = Fraunces({
+  variable: "--font-fraunces",
   subsets: ["latin"],
+  axes: ["opsz"],
+  style: ["normal", "italic"],
+  display: "swap",
 });
 
 export const metadata: Metadata = {
@@ -19,14 +23,20 @@ export const metadata: Metadata = {
     "Find vacant houses for rent in Kenya on PataKeja. Browse bedsitters, 1-bedrooms & apartments with real room photos, clear KES rent, and zero broker fees.",
 };
 
+export const viewport: Viewport = {
+  themeColor: "#11271f",
+  colorScheme: "light",
+};
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${poppins.variable} ${geistMono.variable} h-full antialiased`}
-      suppressHydrationWarning
+      className={`${poppins.variable} ${fraunces.variable} js h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full bg-paper font-sans text-forest">
+        {children}
+      </body>
     </html>
   );
 }

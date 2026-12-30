@@ -1,26 +1,222 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --paper: #f5f0e6;
+  --paper-deep: #ebe3d3;
+  --forest: #11271f;
+  --forest-soft: #1c3a2e;
+  --ink: #16251e;
+  --muted: #58655c;
+  --cream: #fffaf1;
+  --clay: #b54a25;
+  --clay-deep: #9c3e1d;
+  --clay-bright: #d56a43;
+  --amber: #e8b56b;
+  --sage: #b9c6b2;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+  --color-paper: var(--paper);
+  --color-paper-deep: var(--paper-deep);
+  --color-forest: var(--forest);
+  --color-forest-soft: var(--forest-soft);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-cream: var(--cream);
+  --color-clay: var(--clay);
+  --color-clay-deep: var(--clay-deep);
+  --color-clay-bright: var(--clay-bright);
+  --color-amber: var(--amber);
+  --color-sage: var(--sage);
   --font-sans: var(--font-poppins);
-  --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-fraunces);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  background: var(--forest);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-sans);
+  background: var(--paper);
+  color: var(--forest);
+  font-family: var(--font-poppins);
+  overflow-x: clip;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-fraunces);
+  font-weight: 500;
+  font-optical-sizing: auto;
+}
+
+::selection {
+  background: var(--amber);
+  color: var(--forest);
+}
+
+:focus-visible {
+  outline: 2px solid var(--clay-bright);
+  outline-offset: 3px;
+}
+
+[id] {
+  scroll-margin-top: 6rem;
+}
+
+html.lenis [id] {
+  scroll-margin-top: 0;
+}
+
+/* Lenis base styles */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  /* biome-ignore lint/complexity/noImportantStyles: Lenis requires this to override CSS scroll-behavior. */
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+/* Film-grain overlay */
+.grain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.06;
+  mix-blend-mode: soft-light;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+}
+
+/* Property-type marquee */
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.marquee-track {
+  animation: marquee 30s linear infinite;
+}
+
+.marquee:hover .marquee-track {
+  animation-play-state: paused;
+}
+
+/* Rotating seal */
+@keyframes spin-slow {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.spin-slow {
+  animation: spin-slow 26s linear infinite;
+}
+
+/* Hero scroll-cue dot */
+@keyframes scroll-dot {
+  0% {
+    transform: translateY(0);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  75% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(40px);
+    opacity: 0;
+  }
+}
+
+.scroll-dot {
+  animation: scroll-dot 2.2s ease-in-out infinite;
+}
+
+/* Native dialog entrances */
+@keyframes dialog-in {
+  from {
+    transform: translateY(18px) scale(0.98);
+  }
+  to {
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+dialog[open] {
+  animation: dialog-in 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+dialog::backdrop {
+  animation: fade-in 0.3s ease;
+}
+
+/* Initial motion states, gated on JS and no-preference motion */
+@media (prefers-reduced-motion: no-preference) {
+  html.js [data-hero-kicker],
+  html.js [data-hero-line],
+  html.js [data-hero-fade],
+  html.js [data-hero-card],
+  html.js [data-hero-cue],
+  html.js [data-reveal] {
+    opacity: 0;
+    transform: translateY(2rem);
+  }
+
+  html.js [data-hero-line] {
+    transform: translateY(2.4rem);
+  }
+
+  html.js [data-hero-bg] {
+    transform: scale(1.06);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    /* biome-ignore lint/complexity/noImportantStyles: reduced-motion overrides must beat component animations and transitions. */
+    animation-duration: 0.01ms !important;
+    /* biome-ignore lint/complexity/noImportantStyles: reduced-motion overrides must beat component animations and transitions. */
+    animation-iteration-count: 1 !important;
+    /* biome-ignore lint/complexity/noImportantStyles: reduced-motion overrides must beat component animations and transitions. */
+    transition-duration: 0.01ms !important;
+    /* biome-ignore lint/complexity/noImportantStyles: reduced-motion overrides must beat component animations and transitions. */
+    scroll-behavior: auto !important;
+  }
+
+  .marquee-track,
+  .spin-slow {
+    animation: none;
+  }
+
+  .marquee-duplicate {
+    display: none;
+  }
 }
